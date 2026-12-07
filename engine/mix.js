@@ -29,6 +29,8 @@ try { saved = JSON.parse(localStorage.getItem('field01-mix') || '{}') || {}; } c
 
 let bands = centers.map((_, i) => clamp(saved.bands?.[i], shapes.Canopy[i]));
 let volume = clamp(saved.volume, 42);
+let blendScale = 0.55;
+let userPinnedMode = false;
 let activeMode = typeof saved.mode === 'string' && modes[saved.mode] ? saved.mode : 'decompress';
 let ctx, master, breathGain, purrGain, spatialWet, pannerL, pannerR, analyser;
 let gains = [], on = false, endTimer, driftTimer, telemetryTimer, breathRaf = 0;
@@ -154,15 +156,16 @@ function update() {
   document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === activeMode)));
   $('#level').value = volume;
   $('#amount').value = volume + '%';
-  if (master && on) master.gain.setTargetAtTime(volume / 100, ctx.currentTime, 0.08);
+  if (master && on) master.gain.setTargetAtTime((volume / 100) * blendScale, ctx.currentTime, 0.22);
   applyPurr();
   applySpatial();
   applyNight();
 }
 
-function applyMode(key) {
+function applyMode(key, manual = false) {
   const m = modes[key];
   if (!m) return;
+  if (manual) userPinnedMode = true;
   activeMode = key;
   bands = shapes[m.shape].slice();
   $('#breath').checked = m.breath;
@@ -174,13 +177,13 @@ function applyMode(key) {
 }
 
 document.querySelectorAll('#modes button').forEach(b => {
-  b.onclick = () => applyMode(b.dataset.mode);
+  b.onclick = () => applyMode(b.dataset.mode, true);
 });
 
 for (const [name, values] of Object.entries(shapes)) {
   const el = document.createElement('button');
   el.textContent = name;
-  el.onclick = () => { activeMode = ''; bands = values.slice(); update(); save(); };
+  el.onclick = () => { userPinnedMode = true; activeMode = ''; bands = values.slice(); update(); save(); };
   buttons.push(el);
   $('#textures').append(el);
 }
@@ -397,7 +400,7 @@ async function start() {
 
     on = true;
     lastFrameMs = performance.now();
-    master.gain.setTargetAtTime(volume / 100, ctx.currentTime, 0.45);
+    master.gain.setTargetAtTime((volume / 100) * blendScale, ctx.currentTime, 0.45);
     drift();
     timer();
     tickModulation(lastFrameMs);
@@ -419,8 +422,10 @@ async function start() {
 toggle.onclick = () => (on ? stop() : start());
 
 window.addEventListener('nt-auto-layer', e => {
-  const { enable, mode } = e.detail || {};
-  if (studyArm === 'open' && mode && modes[mode]) applyMode(mode);
+  const { enable, mode, blendScale: nextScale } = e.detail || {};
+  if (Number.isFinite(nextScale)) blendScale = nextScale;
+  if (studyArm === 'open' && !userPinnedMode && mode && modes[mode]) applyMode(mode, false);
+  else update();
   if (enable) start();
   else stop();
 });
