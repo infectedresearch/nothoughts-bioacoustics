@@ -90,9 +90,9 @@ export function buildStimulusSpec(state) {
       },
       vibroacousticFloor: {
         enabled: !!state.purrEnabled,
-        fundamentalsHz: [26.5, 53.0],
-        lowpassCutoffHz: 82,
-        mainsAvoidance: 'Strictly excludes 50 Hz and 60 Hz ECG/EEG mains bands',
+        fundamentalsHz: [27.0, 40.5],
+        lowpassCutoffHz: 48,
+        mainsAvoidance: 'Low-passed at 48 Hz (>=9.5 Hz clear of 50 Hz EU and 60 Hz US ECG/EEG mains)',
       },
       roughnessGuard: 'Zero 30-150 Hz amplitude modulation (Arnal et al., 2015)',
     },

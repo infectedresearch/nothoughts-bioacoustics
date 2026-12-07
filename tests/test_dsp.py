@@ -52,6 +52,18 @@ def test_sham_is_unmodulated():
     assert abs(rms1 - rms2) / max(rms1, rms2) < 0.05
 
 
+def test_mains_hum_avoidance():
+    stereo, spec = synthesize_bed("mammal", duration_sec=8.0, sr=16000, seed=1337, purr=True)
+    assert spec["acousticParameters"]["vibroacousticFloor"]["fundamentalsHz"] == [27.0, 40.5]
+    mono = 0.5 * (stereo[:, 0] + stereo[:, 1])
+    freqs = np.fft.rfftfreq(len(mono), d=1.0 / 16000)
+    power = np.abs(np.fft.rfft(mono * np.hanning(len(mono)))) ** 2
+    p27 = np.max(power[(freqs >= 26.0) & (freqs <= 28.0)])
+    p50 = np.max(power[(freqs >= 49.5) & (freqs <= 50.5)])
+    p60 = np.max(power[(freqs >= 59.5) & (freqs <= 60.5)])
+    assert p27 > p50 * 4.0 and p27 > p60 * 4.0, "Purr fundamental (27 Hz) must dominate over 50/60 Hz mains bands"
+
+
 if __name__ == "__main__":
     for fn in [
         test_determinism,
@@ -59,6 +71,7 @@ if __name__ == "__main__":
         test_spectral_slopes,
         test_mammalian_2to6khz_notch,
         test_sham_is_unmodulated,
+        test_mains_hum_avoidance,
     ]:
         fn()
         print(f"PASS {fn.__name__}")

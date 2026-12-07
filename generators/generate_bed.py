@@ -8,7 +8,7 @@ grounded in peer-reviewed human & mammalian psychophysiology:
   - Low interaural cross-correlation (IACC) decorrelated stereo field
   - 10-band octave spectral contours (canopy, womb, mammal, brown, pink, sham)
   - 0.1 Hz (10s, 45:55 asymmetric) Mayer-wave / baroreflex envelope modulation
-  - Optional 26.5 / 53 Hz warm mammalian purr / vibroacoustic floor (avoids 50/60 Hz mains)
+  - Optional 27.0 / 40.5 Hz warm vibroacoustic / purr floor (clear of 50 & 60 Hz mains)
   - Automated spectral slope (dB/oct), 2-6 kHz mammalian notch (dB), and IACC measurement
 
 Usage:
@@ -44,7 +44,7 @@ PRESETS = {
         "bands": [84, 82, 74, 62, 46, 26, 8, 6, 10, 4],
         "breath": True,
         "purr": True,
-        "desc": "Cross-species (human + cat + dog) contour notching out 2-6 kHz feline ear-canal peak + 26.5 Hz purr",
+        "desc": "Cross-species (human + cat + dog) contour notching out 2-6 kHz sensitivity peak + 27.0/40.5 Hz sub-floor",
     },
     "brown": {
         "bands": [88, 81, 70, 58, 48, 37, 30, 22, 15, 10],
@@ -136,8 +136,9 @@ def synthesize_bed(
     if use_purr:
         t = np.arange(n, dtype=np.float64) / sr
         purr_env = 0.78 + 0.22 * np.sin(2.0 * np.pi * 0.25 * t)
-        purr_sig = (np.sin(2.0 * np.pi * 26.5 * t) + 0.35 * np.sin(2.0 * np.pi * 53.0 * t)) * purr_env
-        purr_sig *= target_lin * 0.32
+        # 27.0 Hz fundamental + 40.5 Hz fifth: >= 9.5 Hz clear of both 50 Hz (EU) & 60 Hz (US) mains
+        purr_sig = (np.sin(2.0 * np.pi * 27.0 * t) + 0.28 * np.sin(2.0 * np.pi * 40.5 * t)) * purr_env
+        purr_sig *= target_lin * 0.30
         stereo[:, 0] += purr_sig
         stereo[:, 1] += purr_sig
 
@@ -167,8 +168,8 @@ def synthesize_bed(
             },
             "vibroacousticFloor": {
                 "enabled": use_purr,
-                "fundamentalsHz": [26.5, 53.0],
-                "mainsAvoidance": "Excludes 50 Hz & 60 Hz ECG/EEG mains bands",
+                "fundamentalsHz": [27.0, 40.5],
+                "mainsAvoidance": ">=9.5 Hz clear of 50 Hz (EU) and 60 Hz (US) ECG/EEG mains",
             },
         },
         "measuredMetrology": metrics,

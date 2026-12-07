@@ -380,14 +380,14 @@ async function start() {
     pannerR = makeSpatialArm(1, 0.029, 2100);
     spatialWet.connect(breathGain);
 
-    // Warm 26.5 Hz + 53 Hz mammalian purr / vibroacoustic floor (avoids 50/60 Hz ECG/EEG mains)
+    // Warm 27.0 Hz + 40.5 Hz vibroacoustic / purr floor (low-passed at 48 Hz; >=9.5 Hz clear of 50 & 60 Hz mains)
     purrGain = ctx.createGain();
     purrGain.gain.value = 0;
     const purrLp = ctx.createBiquadFilter();
     purrLp.type = 'lowpass';
-    purrLp.frequency.value = 82;
+    purrLp.frequency.value = 48;
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), o2g = ctx.createGain();
-    o1.frequency.value = 26.5; o2.frequency.value = 53.0; o2g.gain.value = 0.35;
+    o1.frequency.value = 27.0; o2.frequency.value = 40.5; o2g.gain.value = 0.28;
     const lfo = ctx.createOscillator(), lfoD = ctx.createGain(), env = ctx.createGain();
     lfo.frequency.value = 0.25; lfoD.gain.value = 0.22; env.gain.value = 0.78;
     lfo.connect(lfoD).connect(env.gain);
