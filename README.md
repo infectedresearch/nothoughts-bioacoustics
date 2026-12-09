@@ -50,8 +50,8 @@ nothoughts-bioacoustics/
 │   ├── hrv-ble.js                 # Web Bluetooth BLE 0x180D R-R interval & RMSSD resonance locker
 │   ├── telemetry.js               # Live FFT spectral slope / sharpness / notch metrology + JSON export
 │   ├── mix.js                     # Full Web Audio 10-band EQ + HRTF + 0.1 Hz + study protocol engine
-│   ├── lab-caustics.js            # Pure WebGL2 D ~ 1.4 fluid light & optical caustics
-│   └── lab-pixel.js               # 320x180 hand-crafted twilight pixel sanctuary
+│   ├── scenes-webgl.js            # 7 native-4K WebGL2 biophilic shaders (caustics, ripples, aurora, embers, etc.)
+│   └── lab-pixel.js               # 320x180 hand-crafted pixel sanctuaries (Twilight Lake & Rainy Porch)
 ├── generators/
 │   └── generate_bed.py            # Offline deterministic WAV + JSON Stimulus Spec CLI generator
 └── tests/
